@@ -7,7 +7,7 @@ const crypto = require('crypto');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const PORT = process.env.PORT ? Number(process.env.PORT) : 4173;
+const PORT = Number(process.env.PORT) || 4173;
 const UPSTREAM = 'https://filenext.in/api';
 
 // ---------- tiny .env loader ----------
@@ -122,16 +122,19 @@ function sendJson(res, status, obj) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+  let url;
+  try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request'); }
   if (req.method === 'POST' && url.pathname === '/api/resolve') {
     let data = '';
     req.on('data', (chunk) => {
       data += chunk;
       if (data.length > 1024 * 1024) req.destroy();
     });
+    req.on('error', () => {});
     req.on('end', async () => {
       let body = {};
       try { body = JSON.parse(data || '{}'); } catch { return sendJson(res, 400, { error: 'Invalid JSON body.' }); }
+      if (!body || typeof body !== 'object') body = {};
       const email = body.email || process.env.FILENEXT_EMAIL || '';
       const password = body.password || process.env.FILENEXT_PASSWORD || '';
       if (!body.link) return sendJson(res, 400, { error: 'Paste a FileNext link first.' });
@@ -159,6 +162,6 @@ const server = http.createServer((req, res) => {
   res.writeHead(405); res.end('Method not allowed');
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log('FileNext Downloader running at http://localhost:' + PORT);
 });
