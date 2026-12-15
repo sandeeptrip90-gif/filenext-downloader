@@ -58,6 +58,35 @@
         <span class="chip glass">Original quality</span>
         <span class="chip glass">iOS 27 Liquid Glass</span>
       </div>
+
+      <!-- DISKWALA -->
+      <div class="hero glass dw-card">
+        <h2 class="dw-title">DiskWala <span>Downloader</span></h2>
+        <p class="sub">Paste a DiskWala link — no signin, no account. File info works anywhere;
+          the download itself runs through the DiskWala app on a phone connected to this PC
+          (local server mode). On the cloud version only the file info is shown.</p>
+
+        <form id="dwForm" class="link-form dw-form" autocomplete="off">
+          <svg class="link-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.5 14.5a4 4 0 0 1 0-5.7l2-2a4 4 0 1 1 5.7 5.7l-1.2 1.2M13.5 9.5a4 4 0 0 1 0 5.7l-2 2a4 4 0 1 1-5.7-5.7l1.2-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="dwInput" type="url" inputmode="url" placeholder="Paste link — diskwala.com/app/…" aria-label="DiskWala share link">
+          <button id="dwSubmit" class="btn-send" type="submit" aria-label="Check DiskWala link">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <p id="dwError" class="error" role="alert" hidden></p>
+
+        <div id="dwInfo" class="dw-info" hidden>
+          <div id="dwName" class="fname"></div>
+          <div id="dwMeta" class="fsize"></div>
+          <div id="dwPhone" class="dw-phone"></div>
+          <p id="dwStatus" class="dw-status" role="status"></p>
+          <button id="dwDlBtn" class="btn-primary dw-dl" type="button" hidden>
+            <span>Download video (no signin)</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="hint">Free flow in the app: scroll down → Open File → Download. Signin is never required.</p>
+        </div>
+      </div>
     </section>
 
     <!-- PAGE 2 -->

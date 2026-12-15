@@ -246,6 +246,18 @@ footer { text-align: center; padding: 6px 16px 30px; color: var(--ink-faint); fo
   .file-meta { flex-basis: 100%; }
 }
 
+/* ---------- DiskWala card ---------- */
+.dw-card { margin-top: 22px; }
+.dw-title { font-size: clamp(26px, 5vw, 36px); letter-spacing: -.02em; font-weight: 800; }
+.dw-title span { color: var(--ink-dim); font-weight: 600; }
+.dw-form { max-width: 520px; margin: 20px auto 0; }
+.dw-info { margin-top: 18px; }
+.dw-info .fname { font-size: 17px; font-weight: 700; word-break: break-word; }
+.dw-info .fsize { margin-top: 4px; color: var(--ink-dim); font-size: 14px; }
+.dw-phone { margin-top: 10px; color: var(--ink-dim); font-size: 14px; line-height: 1.45; }
+.dw-status { margin-top: 8px; color: var(--ink); font-size: 14px; min-height: 1.2em; }
+.dw-dl { margin-top: 14px; }
+
 @media (prefers-reduced-motion: reduce) {
   .blob, .spinner { animation: none; }
   .view, .link-wrap, .btn-primary, .btn-send, .btn-back, .btn-play, .btn-dl { transition: none; }

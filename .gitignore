@@ -3,3 +3,4 @@ node_modules/
 *.log
 server.pid
 test-body.json
+.dw-cache/

@@ -39,6 +39,129 @@ function humanSize(bytes) {
 function setLoadStatus(text) { loadStatus.textContent = text; }
 function setPlayerLoading(on) { playerLoading.classList.toggle('hidden', !on); }
 
+// ---------- DiskWala (no signin) ----------
+const dwForm = $('dwForm');
+const dwInput = $('dwInput');
+const dwSubmit = $('dwSubmit');
+const dwError = $('dwError');
+const dwInfo = $('dwInfo');
+const dwName = $('dwName');
+const dwMeta = $('dwMeta');
+const dwPhone = $('dwPhone');
+const dwStatus = $('dwStatus');
+const dwDlBtn = $('dwDlBtn');
+let dwCurrent = null;
+let dwPollTimer = null;
+
+function dwShowError(msg) {
+  dwError.textContent = msg || '';
+  dwError.hidden = !msg;
+}
+
+function dwOpenPlayer() {
+  if (!dwCurrent) return;
+  currentFiles = [{
+    name: dwCurrent.fileName || (dwCurrent.name || dwCurrent.id + '.mp4'),
+    size: dwCurrent.size,
+    mime: dwCurrent.type || 'video/mp4',
+    url: '/api/diskwala/file/' + dwCurrent.id,
+  }];
+  playerError.hidden = true;
+  setPlayerLoading(false);
+  showView(playerView);
+  selectFile(0, true);
+}
+
+async function dwPollStatus() {
+  if (!dwCurrent) return;
+  try {
+    const res = await fetch('/api/diskwala/status?id=' + encodeURIComponent(dwCurrent.id));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Status check failed.');
+    if (data.fileName) dwCurrent.fileName = data.fileName;
+    if (data.size) dwCurrent.size = data.size;
+    dwStatus.textContent = data.stage || '';
+    if (data.status === 'done') {
+      clearInterval(dwPollTimer); dwPollTimer = null;
+      dwDlBtn.disabled = false;
+      dwOpenPlayer();
+    } else if (data.status === 'error') {
+      clearInterval(dwPollTimer); dwPollTimer = null;
+      dwDlBtn.disabled = false;
+      dwShowError(data.error || 'DiskWala download failed.');
+    }
+  } catch (e) {
+    dwStatus.textContent = 'Still working… (' + (e.message || 'waiting') + ')';
+  }
+}
+
+if (dwForm) {
+  dwForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const link = dwInput.value.trim();
+    dwShowError('');
+    dwInfo.hidden = true;
+    if (!link) { dwShowError('Paste a DiskWala link first.'); dwInput.focus(); return; }
+    dwSubmit.disabled = true;
+    dwStatus.textContent = 'Checking file (no signin)…';
+    try {
+      const res = await fetch('/api/diskwala/info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ link }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.id) throw new Error(data.error || 'Could not check this link.');
+      dwCurrent = data;
+      dwName.textContent = data.name || data.id;
+      dwMeta.textContent = [humanSize(data.size), data.type, data.uploader ? ('Uploaded by ' + data.uploader) : ''].filter(Boolean).join(' · ');
+      dwPhone.textContent = data.cached
+        ? 'Already downloaded on this server — ready to play.'
+        : data.phoneConnected
+          ? 'Phone connected — download runs without signin through the app on your phone. Please do not touch the phone while it runs.'
+          : 'No phone connected to this server. Info works anywhere; to download, run this page locally (node server.js) with your phone plugged in via USB, or open the link in the DiskWala app.';
+      dwStatus.textContent = '';
+      dwDlBtn.hidden = false;
+      dwDlBtn.querySelector('span').textContent = data.cached ? 'Play / Download' : 'Download video (no signin)';
+      dwInfo.hidden = false;
+    } catch (e) {
+      dwShowError(e.message || 'Something went wrong.');
+    } finally {
+      dwSubmit.disabled = false;
+    }
+  });
+}
+
+if (dwDlBtn) {
+  dwDlBtn.addEventListener('click', async () => {
+    if (!dwCurrent) return;
+    if (dwCurrent.cached) { dwOpenPlayer(); return; }
+    dwShowError('');
+    dwDlBtn.disabled = true;
+    dwStatus.textContent = 'Starting download on phone (no signin)…';
+    try {
+      const res = await fetch('/api/diskwala/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: dwCurrent.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 200 && data.status === 'done') { dwCurrent.cached = true; dwOpenPlayer(); return; }
+      if (res.status === 202 || res.ok) {
+        dwStatus.textContent = data.stage || 'Working on your phone — keep it unlocked and plugged in…';
+        if (dwPollTimer) clearInterval(dwPollTimer);
+        dwPollTimer = setInterval(dwPollStatus, 3000);
+        return;
+      }
+      throw new Error(data.error || 'Could not start the download.');
+    } catch (e) {
+      dwDlBtn.disabled = false;
+      dwShowError(e.message || 'Something went wrong.');
+      dwStatus.textContent = '';
+    }
+  });
+}
+
 function showHomeError(msg) {
   linkError.textContent = msg;
   linkError.hidden = !msg;
